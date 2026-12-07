@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossing the Bridge</title>
+<style>
+:root{--ink:#1c334b;--muted:#536c86;--purple:#3b8cde;--line:#dfeaf5;--paper:#fff;--rose:#f69683;--lav:#e7f2fd}
+*{box-sizing:border-box}
+body{margin:0;background:#f6fafe;color:var(--ink);font:700 16px Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #1c4b7b;outline-offset:4px}
+button:disabled{cursor:default;opacity:.49}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:auto;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;gap:11px;align-items:center;font:600 25px Fredoka,system-ui,sans-serif}
+.logo{width:52px;height:40px;flex:none;background:#11243a;border-radius:9px;padding:5px}
+.teacher-form{display:grid;gap:8px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.teacher-form[hidden]{display:none}
+.teacher-form h3{font-size:18px}
+.teacher-fields{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end}
+.teacher-fields label{display:grid;gap:4px;font-size:12px}
+.teacher-fields input,.teacher-fields select{width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:white;font:inherit;font-size:15px}
+.teacher-error{font-size:13px;color:#a63425;margin:0}
+.custom-game .equation{font-size:clamp(25px,6vw,56px);grid-template-columns:auto auto auto;column-gap:.25em}
+.pill{border-radius:100px;background:#ebf4fe;color:#296cb0;padding:7px 13px;font-size:13px;font-weight:900}
+main{max-width:1120px;margin:auto;padding:26px 24px 32px}
+.hero{position:relative;overflow:hidden;background:#e2f0fd;border:1px solid #d1e6fc;border-radius:24px;padding:24px 30px;margin-bottom:23px;min-height:145px}
+.hero h1{font:600 clamp(34px,6vw,49px)/1 Fredoka,system-ui,sans-serif;margin:0 0 9px}
+.hero p{color:#3f5974;margin:0;max-width:420px}
+.art{position:absolute;right:2%;bottom:-4px;width:30%;height:126px;pointer-events:none}
+.art .bank{position:absolute;bottom:-10px;width:44%;height:52px;background:#c1ddfa;border-radius:55% 55% 0 0}
+.art .right{right:0}
+.arch{position:absolute;bottom:13px;left:17%;width:66%;height:73px;border:17px solid #5ba3ec;border-bottom:0;border-radius:120px 120px 0 0;transform:rotate(-5deg)}
+.arch:before{content:'';position:absolute;inset:-13px -13px 0;border:3px solid #96c6f6;border-bottom:0;border-radius:120px 120px 0 0}
+.spark{position:absolute;color:#488acd;font-size:23px;left:6%;top:26px}
+.spark.two{left:auto;right:8%;top:12px;color:#bc5700}
+.spark.three{left:39%;top:-8px;color:#488acd}
+.layout{display:grid;grid-template-columns:253px minmax(0,1fr);gap:21px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:22px;box-shadow:0 4px 0 #e3ecf6}
+aside.card{padding:20px 16px}
+h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;margin:0}
+aside h2{font-size:23px;margin-bottom:12px}
+.choices{display:grid;gap:8px}
+@media(max-width:730px){#tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tool{display:flex;align-items:center;gap:11px;width:100%;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px;text-align:left;font-weight:900;min-height:55px}
+.tool[aria-pressed=true]{background:#edf6fe;border:2px solid #4d99e5;padding:8px;color:#225c97}
+.icon{display:grid;place-items:center;flex:none;background:#e8f2fd;color:#2e77c0;width:34px;height:34px;border-radius:9px;font-size:19px}
+.icon.peach{background:#ffebe3;color:#983e2f}.icon.mint{background:#fff0dc;color:#914000}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.mode{border:1px solid var(--line);background:white;border-radius:8px;font-size:13px;padding:6px 8px}
+.mode[aria-pressed=true]{background:#e7f2fd;border-color:#6fa8e2;color:#215f9e}
+.practice{border-top:1px solid var(--line);margin-top:17px;padding-top:15px}
+.practice h3{margin-bottom:8px;font-size:18px}
+.game{padding:19px 23px 21px}
+.progress{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13px;font-weight:900}
+.stars{letter-spacing:5px;color:#5b7b9c;font-size:18px;white-space:nowrap}
+.stars .won{color:#9b5900}
+.equation{display:grid;grid-template-columns:auto 1.4em auto;justify-content:center;text-align:center;font:600 clamp(38px,8vw,61px)/1 Fredoka,system-ui,sans-serif;margin:9px 0 13px}
+.equation-answer b{color:#3a88d6;font-weight:inherit}
+.partition{grid-column:2;display:flex;justify-content:center;gap:.5em;position:relative;padding-top:19px;font-size:.44em;color:#2b69a7}
+.partition::before,.partition::after{content:'';position:absolute;top:7px;left:50%;width:32%;border-top:2px solid #6fa8e2;transform-origin:left center}
+.partition::before{transform:rotate(150deg)}
+.partition::after{transform:rotate(30deg)}
+.partition span{display:grid;place-items:center;min-width:1.45em;min-height:1.45em;padding:2px;background:#e7f2fd;border-radius:50%}
+.steps{display:flex;justify-content:center;gap:7px;margin-bottom:15px}
+.step{border-radius:20px;background:#f0f5fb;color:#50677f;padding:5px 10px;font-size:12px;font-weight:900}
+.step.active{background:#e2f0fd;color:#2b69a7}
+.board{background:#f8fbfe;border:1px solid #e3eefa;border-radius:16px;padding:13px 9px;display:grid;place-items:center;min-height:157px}
+.board-inner{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}
+.visual{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;width:100%;min-height:74px}
+.frame{display:grid;grid-template-columns:repeat(5,var(--cell));border:2px solid #6a93bd;border-radius:7px;overflow:hidden;background:#fff}
+.frame:first-child{border-color:#4990d7}
+.cell{width:var(--cell);height:var(--cell);display:grid;place-items:center;border-right:1px solid #a0bedd}
+.cell:nth-child(5n){border-right:0}.cell:nth-child(-n+5){border-bottom:1px solid #a0bedd}
+.visual,.tray{--cell:clamp(23px,5vw,32px)}
+.counter{display:block;width:72%;aspect-ratio:1;border-radius:50%;background:#4a96e2;box-shadow:inset 0 -3px 0 #0002}
+.counter.added,.counter.loose{background:#f49a85}
+.removed{border:2px dashed #a5bbd2;background:#e6eff8;box-shadow:none}
+.tray{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:24px;font-size:13px;color:#3f566e}
+.tray .counter{width:15px}
+.shapes{display:flex;align-items:end;justify-content:center;gap:8px;flex-wrap:wrap}
+.shape-group{display:grid;justify-items:center;gap:6px;min-width:112px}
+.shape-label{font-size:13px;font-weight:900;color:#3f566e}
+.base-tens{padding:4px 10px;border-radius:9px;background:#e7f2fd;color:#2b69a7;font-size:14px}
+.level-picker{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.level-picker h3{margin-bottom:7px;font-size:18px}
+.mode-picker{margin-bottom:13px}
+.mode-picker .mode{min-height:38px}
+.hunt h2{font-size:30px}
+.hunt p{margin:7px 0}
+.hunt canvas{display:block;width:100%;height:auto;border-radius:14px;background:#152c44;touch-action:none}
+.hunt-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin:12px 0}
+.hunt-controls label{display:grid;gap:4px;font-size:14px}
+.hunt-controls input{width:100px;accent-color:#3b8cde}
+.hunt-status{min-height:25px;color:#2b69a7}
+.solo-rule{font-size:13px;color:var(--muted);margin:0 0 14px}
+.mental-work{min-height:115px;align-content:center;gap:6px;font-size:20px;font-variant-numeric:tabular-nums}
+.mental-work + .board{margin-top:8px}
+.steps{flex-wrap:wrap}
+.game.advanced .equation{font-size:clamp(30px,7.5vw,61px)}
+.shape-group + .shape-group{border-left:1px solid #c7dcf1;padding-left:12px}
+.shape{display:grid;grid-template-columns:repeat(2,22px);grid-auto-rows:22px;filter:drop-shadow(0 2px 0 #0002)}
+.shape-cell{display:grid;place-items:center;background:var(--shape);border-radius:3px}
+.hole{width:13px;height:13px;background:#fff;border:1px solid #0004;border-radius:50%}
+.shape.ghost{opacity:.42}
+.string{display:flex;justify-content:center;position:relative;max-width:calc(100% - 12px);gap:2px;align-items:center}
+.string:before{content:'';position:absolute;left:-5px;right:-5px;height:3px;background:#6c8fb2;border-radius:6px}
+.bead{z-index:1;min-width:0;width:clamp(7px,2.8vw,20px);height:clamp(14px,4.4vw,24px);border:1px solid #708ba6;background:#fff;border-radius:7px}
+.bead:nth-child(-n+10){background:#cf3341;border-color:#a31e2b}
+.bead.first-unused:not(:first-child){margin-left:clamp(14px,4vw,30px)}
+.number-line{position:relative;width:min(calc(100% - 40px),580px);height:111px}
+.line-axis{position:absolute;inset:64px -8px auto;border-top:2px solid #7092b4}
+.line-tick{position:absolute;top:60px;height:10px;border-left:1px solid #7092b4}
+.line-dot{position:absolute;top:60px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:#3b8cde}
+.line-bridge{background:#2e7962}
+.line-label{position:absolute;top:73px;transform:translateX(-50%);font-size:14px;line-height:1;color:#2b69a7}
+.line-label.line-lower{top:91px}
+.line-jump{position:absolute;bottom:47px;height:24px;border:2px solid #3b8cde;border-bottom:0;border-radius:30% 30% 0 0;color:#2b69a7}
+.line-jump.line-second{height:43px;border-color:#2e7962;color:#246953}
+.line-jump::after{content:'';position:absolute;bottom:-1px;right:-5px;border:4px solid transparent;border-top:6px solid currentColor;border-bottom:0}
+.line-jump.line-left::after{right:auto;left:-5px}
+.line-jump span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:0 3px;background:#f8fbfe;white-space:nowrap;font-size:13px}
+.prompt{text-align:center;margin:13px 0 2px;font:600 23px Fredoka,system-ui,sans-serif}
+.feedback{text-align:center;color:#445e79;min-height:24px;margin:4px 0 8px;font-size:14px}
+.feedback.good{color:#246953}
+.actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.action{border:1px solid #cce2f9;background:#ebf4fe;border-radius:11px;min-height:43px;padding:8px 15px;font-weight:900}
+.primary{background:#3b8cde;color:white;border-color:#3b8cde;box-shadow:0 3px 0 #1d61a6}
+.answer{min-width:58px;font-size:21px}
+.action:not(:disabled):hover,.tool:hover,.mode:hover{filter:brightness(.96)}
+.complete{text-align:center;padding:35px 12px}
+.complete h2{font-size:34px}
+.complete p{margin:10px 0 19px}
+@media(max-width:730px){.layout{grid-template-columns:1fr;gap:14px}.choices{grid-template-columns:repeat(3,minmax(0,1fr))}aside.card{padding:12px}.tool{justify-content:center;flex-wrap:wrap;text-align:center;gap:3px;font-size:13px}.practice{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px}.practice h3{margin:0}main{padding:15px 12px 24px}.bar{padding:10px 14px}.hero{padding:20px 16px;min-height:0;margin-bottom:14px}.hero p{max-width:72%}.art{width:27%;height:85px}.arch{height:43px;border-width:10px}.arch:before{display:none}.game{padding:14px 10px 18px}}
+@media(max-width:365px){.steps{gap:3px}.step{padding:5px 6px}.frame{--cell:22px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand">
+<svg class="logo" viewBox="0 0 140 100" role="img" aria-label="Classroom Companion">
+<path d="M24 77C-6 49 15 5 66 11" fill="none" stroke="#2188ff" stroke-width="11" stroke-linecap="round"/>
+<path d="M15 87Q15 66 33 67Q42 53 58 67Q65 72 69 83Q83 94 60 95H19Q11 96 15 87Z" fill="#2188ff"/>
+<circle cx="47" cy="48" r="14" fill="#2188ff"/>
+<g fill="#ff980f"><rect x="69" y="33" width="10" height="36" rx="5"/><rect x="87" y="16" width="10" height="65" rx="5"/><rect x="105" y="23" width="10" height="48" rx="5"/><circle cx="129" cy="47" r="7"/></g>
+</svg>
+Crossing the Bridge</div><span class="pill">Year 2 maths</span></div></header>
+<main>
+<section class="hero">
+<h1>Crossing the Bridge</h1>
+<p>Use a fact within 10 to solve related calculations up to 100.</p>
+<div class="art" aria-hidden="true"><i class="bank"></i><i class="bank right"></i><i class="arch"></i><span class="spark">✦</span><span class="spark two">✦</span><span class="spark three">·</span></div>
+</section>
+<div class="layout">
+<aside class="card">
+<div class="modes mode-picker" id="play-modes" role="group" aria-label="Play mode">
+<button class="mode" data-play="class" aria-pressed="true">Class Modelling</button>
+<button class="mode" data-play="solo" aria-pressed="false">Solo Game</button>
+</div>
+<p class="solo-rule" hidden>Earn one shot for each question or fact set you get right on your first try.</p>
+<form class="teacher-form" id="teacher-question">
+<h3>Enter a calculation</h3>
+<div class="teacher-fields">
+<label>First number<input name="first" type="number" min="0" max="999" step="1" required></label>
+<label>Operation<select name="operation"><option value="1">+</option><option value="-1">−</option></select></label>
+<label>Second number<input name="second" type="number" min="0" max="999" step="1" required></label>
+</div>
+<p class="teacher-error" role="alert" hidden></p>
+<button class="action primary" type="submit">Model calculation</button>
+</form>
+<div class="level-picker"><h3>Level</h3><div class="modes" id="levels" role="group" aria-label="Level">
+<button class="mode" data-level="facts" aria-pressed="true">1 · Known facts within 10</button>
+<button class="mode" data-level="bonds" aria-pressed="false">2 · Bonds to 10 and any ten</button>
+<button class="mode" data-level="10" aria-pressed="false">3 · Bridge 10</button>
+<button class="mode" data-level="any" aria-pressed="false">4 · Bridge any ten</button>
+<button class="mode" data-level="mental" aria-pressed="false">5 · Two digits without bridging</button>
+<button class="mode" data-level="mentalBridge" aria-pressed="false">6 · Two digits with bridging</button>
+<button class="mode" data-level="three" aria-pressed="false">7 · Three-digit numbers</button>
+<button class="mode" data-level="hundred" aria-pressed="false">8 · Bridge a hundred</button>
+</div></div>
+<div id="tool-picker">
+<h2>Choose your tool</h2>
+<div class="choices" id="tools" role="group" aria-label="Maths tool">
+<button class="tool" data-tool="frame" aria-pressed="true"><span class="icon" aria-hidden="true">▦</span>Ten frames</button>
+<button class="tool" data-tool="shape" aria-pressed="false"><span class="icon peach" aria-hidden="true">⠿</span>Numicon-style</button>
+<button class="tool" data-tool="bead" aria-pressed="false"><span class="icon mint" aria-hidden="true">•••</span>Beadstring</button>
+<button class="tool" data-tool="line" aria-pressed="false"><span class="icon" aria-hidden="true">↔</span>Number line</button>
+</div>
+</div>
+<div class="practice"><h3>Practise</h3><div class="modes" id="modes" role="group" aria-label="Question type">
+<button class="mode" data-mode="mixed" aria-pressed="true">Mixed</button>
+<button class="mode" data-mode="add" aria-pressed="false">Add</button>
+<button class="mode" data-mode="subtract" aria-pressed="false">Subtract</button>
+</div></div>
+</aside>
+<section class="card game" id="game" aria-label="Game"></section>
+</div>
+</main>
+<script>
+'use strict'
+
+const game = document.querySelector('#game')
+const roundLength = 5
+const examples = {
+  facts: { add: [[3, 4, 1]], subtract: [[6, 4, -1]] },
+  bonds: { add: [[4, 6, 1]], subtract: [[10, 7, -1]] },
+  10: { add: [[8, 6, 1]], subtract: [[13, 5, -1]] },
+  any: { add: [[67, 5, 1], [99, 9, 1]], subtract: [[82, 7, -1]] },
+  mental: { add: [[65, 23, 1]], subtract: [[76, 24, -1]] },
+  mentalBridge: { add: [[57, 24, 1]], subtract: [[72, 24, -1]] },
+  three: { add: [[367, 5, 1], [398, 5, 1]], subtract: [[482, 7, -1]] },
+  hundred: { add: [[472, 50, 1]], subtract: [[628, 40, -1]] }
+}
+function questionsBetween(firstTen, lastTen) {
+  const pool = { add: [], subtract: [] }
+  for (let ten = firstTen; ten <= lastTen; ten += 10) {
+    for (let distance = 1; distance <= 8; distance++) {
+      for (let amount = distance + 1; amount <= 9; amount++) {
+        pool.add.push([ten - distance, amount, 1])
+        pool.subtract.push([ten + distance, amount, -1])
+      }
+    }
+  }
+  return pool
+}
+
+const questions = questionsBetween(10, 100)
+const threeDigitQuestions = questionsBetween(110, 990)
+const tensQuestions = questionsBetween(20, 90)
+const hundredQuestions = {
+  add: tensQuestions.add.flatMap(withOnes),
+  subtract: tensQuestions.subtract.flatMap(withOnes)
+}
+const mentalQuestions = {
+  mental: {add: [], subtract: []},
+  mentalBridge: {add: [], subtract: []}
+}
+const factQuestions = {
+  facts: {add: [], subtract: []},
+  bonds: {add: [], subtract: []}
+}
+
+for (let amount = 1; amount <= 9; amount++) {
+  factQuestions.bonds.add.push([10 - amount, amount, 1])
+  factQuestions.bonds.subtract.push([10, amount, -1])
+  for (let start = 1; start + amount < 10; start++) {
+    factQuestions.facts.add.push([start, amount, 1])
+  }
+  for (let start = amount + 1; start < 10; start++) {
+    factQuestions.facts.subtract.push([start, amount, -1])
+  }
+}
+
+for (let start = 10; start <= 99; start++) {
+  for (let amount = 11; amount <= 89; amount++) {
+    const ones = amount % 10
+    if (!ones) continue
+    if (start + amount <= 99 && start % 10 + ones !== 10) {
+      const pool = start % 10 + ones > 10 ? mentalQuestions.mentalBridge : mentalQuestions.mental
+      pool.add.push([start, amount, 1])
+    }
+    if (start - amount >= 10 && start % 10 !== ones && start % 10 !== 0) {
+      const pool = start % 10 < ones ? mentalQuestions.mentalBridge : mentalQuestions.mental
+      pool.subtract.push([start, amount, -1])
+    }
+  }
+}
+
+function withOnes([start, amount, direction]) {
+  return Array.from({length: 10}, (_, ones) => [start * 10 + ones, amount * 10, direction])
+}
+
+function bridgeTarget(start, direction) {
+  const unit = level === 'hundred' ? 10 : 1
+  const grouped = Math.floor(start / unit)
+  const ten = direction > 0 ? Math.ceil(grouped / 10) : Math.floor(grouped / 10)
+  return ten * 10 * unit + start % unit
+}
+
+let tool = 'frame'
+let mode = 'mixed'
+let level = 'facts'
+let round
+let factOffsets
+let index
+let stage
+let message
+let playMode = 'class'
+let shotsEarned = 0
+let firstTry = true
+let teacherQuestion = null
+
+function questionParts(start, amount, direction) {
+  if (mentalQuestions[level]) {
+    const tens = amount - amount % 10
+    const ones = amount % 10
+    if (level === 'mental') return [tens, ones]
+    const afterTens = start + direction * tens
+    const bridge = Math.abs(bridgeTarget(afterTens, direction) - afterTens)
+    return [tens, bridge, ones - bridge]
+  }
+  const bridge = Math.abs(bridgeTarget(start, direction) - start)
+  return [bridge, amount - bridge]
+}
+
+function startRound(withExamples = false) {
+  teacherQuestion = null
+  game.classList.remove('custom-game')
+  shotsEarned = 0
+  const {add, subtract} = level === '10' ? {
+    add: questions.add.filter(([start]) => start < 10),
+    subtract: questions.subtract.filter(([start]) => start < 20)
+  } : factQuestions[level] || mentalQuestions[level] ||
+    (level === 'hundred' ? hundredQuestions : level === 'three' ? threeDigitQuestions : questions)
+  const pool = mode === 'mixed' ? [...add, ...subtract] : mode === 'add' ? add : subtract
+  const sample = examples[level]
+  round = withExamples ? (mode === 'mixed' ? [sample.add[0], ...sample.subtract, ...sample.add.slice(1)] : [...sample[mode]]) : []
+  if (mode === 'mixed' && !withExamples) {
+    round.push(add[Math.floor(Math.random() * add.length)])
+    round.push(subtract[Math.floor(Math.random() * subtract.length)])
+  }
+  const available = pool.filter(question => !round.some(example => String(example) === String(question)))
+  while (round.length < roundLength) {
+    round.push(available.splice(Math.floor(Math.random() * available.length), 1)[0])
+  }
+  if (factQuestions[level]) {
+    const offsets = Array.from({length: 8}, (_, i) => (i + 2) * 10)
+    for (let i = offsets.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      const offset = offsets[i]
+      offsets[i] = offsets[j]
+      offsets[j] = offset
+    }
+    factOffsets = round.map((_, i) => [0, 10, offsets[i]])
+  }
+  index = 0
+  resetQuestion()
+}
+
+function resetQuestion(focusAction) {
+  stage = 0
+  message = ''
+  firstTry = true
+  render(focusAction)
+}
+
+const repeat = (count, make) => Array.from({length: count}, (_, i) => make(i)).join('')
+const counter = type => '<span class="counter ' + type + '"></span>'
+
+function tenFrames(start, current, direction) {
+  return repeat(2, frame => '<div class="frame">' + repeat(10, i => {
+    const position = frame * 10 + i
+    const token = position < current ? counter(position < start ? '' : 'added') :
+      direction < 0 && position < start ? counter('removed') : ''
+    return '<span class="cell">' + token + '</span>'
+  }) + '</div>')
+}
+
+const shapeColours = ['','#db87bd','#93b6f5','#edc951','#8dcab2','#f17377','#a993e7','#f3a56e','#82b8a1','#8da6dc','#8060d7']
+
+function shape(count, ghost = false) {
+  if (!count) return ''
+  return '<div class="shape' + (ghost ? ' ghost' : '') + '" style="--shape:' + shapeColours[count] + '">' +
+    repeat(count, i => '<span class="shape-cell" style="grid-column:' + (i % 2 + 1) +
+      ';grid-row:' + (Math.ceil(count / 2) - Math.floor(i / 2)) + '"><span class="hole"></span></span>') + '</div>'
+}
+
+function shapeGroup(count, label = '') {
+  const pieces = '<div class="shapes">' + (count ? shape(Math.min(10, count)) + shape(Math.max(0, count - 10)) :
+    '<span class="shape-label">No pieces</span>') + '</div>'
+  return label ? '<div class="shape-group"><span class="shape-label">' + label + '</span>' + pieces + '</div>' : pieces
+}
+
+function beadstring(current) {
+  return (current === 0 ? '<span class="shape-label">No beads in use</span>' : '') +
+    '<div class="string">' + repeat(20, i => {
+    return '<span class="bead' + (i === current ? ' first-unused' : '') + '"></span>'
+  }) + '</div>'
+}
+
+function numberLine(start, amount, direction, bridge, unit, moved, solved) {
+  const result = start + direction * amount
+  const single = bridge === null
+  const centre = single ? Math.max(start % unit + 8 * unit, start + direction * 4 * unit) : bridge
+  const position = value => (value - centre) / unit * 6.25 + 50
+  const point = (value, label, dotClass = '', labelClass = '') => {
+    const left = ' style="left:' + position(value) + '%"'
+    return '<i class="line-dot ' + dotClass + '"' + left + '></i><span class="line-label ' +
+      labelClass + '"' + left + '>' + label + '</span>'
+  }
+  const jump = (from, to, second = false) => {
+    const left = Math.min(position(from), position(to))
+    const width = Math.abs(position(to) - position(from))
+    const sign = direction > 0 ? '+' : '−'
+    return '<div class="line-jump' + (second ? ' line-second' : '') + (direction < 0 ? ' line-left' : '') +
+      '" style="left:' + left + '%;width:' + width + '%"><span>' + sign + Math.abs(to - from) + '</span></div>'
+  }
+  const ticks = repeat(17, i => '<i class="line-tick" style="left:' + i * 6.25 + '%"></i>')
+  const firstJump = single ? (moved ? jump(start, result) : '') : stage > 0 ? jump(start, bridge) : ''
+  const secondJump = !single && stage > 1 ? jump(bridge, result, true) : ''
+  const endPoint = (single ? moved : stage > 1) ? point(result, solved ? result : '?', '', 'line-lower') : ''
+  const label = 'Number line starting at ' + start + (single ? '' : ', with a bridge at ' + bridge) +
+    '. Count in ' + unitName(unit) + '. Jump ' + (direction > 0 ? 'right' : 'left') + '.' +
+    (single ? (moved ? ' Jump of ' + amount + '.' : '') :
+      (stage > 0 ? ' The first jump is ' + Math.abs(bridge - start) + '.' : '') +
+      (stage > 1 ? ' The second jump is ' + Math.abs(result - bridge) + '.' : '')) +
+    (solved ? ' The answer is ' + result + '.' : '')
+  return '<div class="board"><div class="board-inner" role="img" aria-label="' + label + '">' +
+    '<div class="base-tens" aria-hidden="true">Count in ' + unitName(unit) +
+    ' · Jump ' + (direction > 0 ? 'right' : 'left') + '</div><div class="visual" aria-hidden="true">' +
+    '<div class="number-line"><div class="line-axis"></div>' + ticks +
+    firstJump + secondJump + endPoint + point(start, start, '', 'line-lower') +
+    (single ? '' : point(bridge, bridge, 'line-bridge')) +
+    '</div></div></div></div>'
+}
+
+function board(totalStart, amount, direction, ten) {
+  const unit = level === 'hundred' ? 10 : 1
+  const base = ten - totalStart % unit - 10 * unit
+  const moved = stage === 0 ? 0 : stage === 1 ? Math.abs(ten - totalStart) : amount
+  if (tool === 'line') return numberLine(totalStart, amount, direction, ten, unit, moved, stage === 3)
+  return countingBoard(totalStart, amount, direction, unit, base, moved, true)
+}
+
+function unitName(unit) {
+  return unit === 100 ? 'hundreds' : unit === 10 ? 'tens' : 'ones'
+}
+
+function countingBoard(totalStart, amount, direction, unit, base, movedAmount, showPending) {
+  const ones = totalStart % unit
+  const start = (totalStart - base - ones) / unit
+  const moved = movedAmount / unit
+  const current = start + direction * moved
+  const remaining = amount / unit - moved
+  const pieces = unitName(unit)
+  let visual
+  if (tool === 'frame') visual = tenFrames(start, current, direction)
+  const showStart = tool === 'shape' && direction < 0
+  if (tool === 'shape') {
+    visual = showStart ? shapeGroup(start, base ? 'Starting ' + pieces : 'Start with ' + start) : shapeGroup(current)
+    if (showStart && moved) visual += shapeGroup(current, 'What’s left')
+  }
+  if (tool === 'bead') visual = beadstring(current)
+  const trayCount = direction > 0 ? (showPending ? remaining : 0) : moved
+  const tray = trayCount ? '<div class="tray" aria-hidden="true">' +
+    (direction > 0 ? 'To add' : 'Taken away') +
+    (tool === 'shape' ? shape(trayCount, direction < 0) : repeat(trayCount, () => counter('loose'))) +
+    '</div>' : ''
+  const startingLabel = showStart ? 'Start with ' + totalStart + (teacherQuestion || factQuestions[level] || mentalQuestions[level] ? '. ' :
+    ' as ' + (base + ones + 10 * unit) + ' and ' + ((start - 10) * unit) + '. ') : ''
+  const fixed = unit > 1 ? (base ? base + ' + ' : '') + ones + (unit === 10 ? ' ones' : ' kept aside') +
+    ' + ' + pieces + ' shown below' : base + ' + ones shown below'
+  const tens = base || unit > 1 ? '<div class="base-tens" aria-hidden="true">' + fixed +
+    (unit > 1 ? ' · Each piece is worth ' + unit : '') + '</div>' : ''
+  const baseLabel = base || unit > 1 ? (base ? base + ' and ' : '') +
+    current + ' ' + pieces + (unit > 1 ? ' and ' + ones + ' kept aside. ' : '. ') : ''
+  return '<div class="board"><div class="board-inner" role="img" aria-label="' + startingLabel + baseLabel + (base + current * unit + ones) +
+    ' in the model. ' + (direction > 0 ? (showPending ? (remaining * unit) + ' left to add.' : '') : (moved * unit) + ' taken away.') +
+    '">' + tens + '<div class="visual" aria-hidden="true">' + visual + '</div>' + tray + '</div></div>'
+}
+
+function practiceModel(start, amount, direction, solved) {
+  const parts = mentalQuestions[level] ? questionParts(start, amount, direction) : [amount]
+  const step = mentalQuestions[level] ? Math.min(stage, parts.length - 1) : 0
+  const stepStart = start + direction * parts.slice(0, step).reduce((total, part) => total + part, 0)
+  const unit = mentalQuestions[level] && step === 0 ? 10 : 1
+  const moved = solved || (mentalQuestions[level] && stage >= parts.length) ? parts[step] : 0
+  const low = Math.min(stepStart, stepStart + direction * parts[step])
+  const base = Math.floor(low / (10 * unit)) * 10 * unit
+  if (tool === 'line') return numberLine(stepStart, parts[step], direction, null, unit, moved, solved)
+  return countingBoard(stepStart, parts[step], direction, unit, base, moved, Boolean(factQuestions[level]))
+}
+
+function answerOptions(result, action) {
+  const step = level === 'hundred' || (mentalQuestions[level] && action === 'choose' && stage === 0) ? 10 : 1
+  const minimum = action === 'choose' ? step : result - step
+  const maximum = action === 'fact' ? 100 :
+    level === 'hundred' ? 990 + result % 10 : level === 'three' ? 999 : 108
+  const first = Math.min(maximum - 2 * step, Math.max(minimum, result - step))
+  return [first, first + step, first + 2 * step].sort((a, b) => {
+    const rank = n => (n * 11 + index * 7 + stage * 3) % 13
+    return rank(a) - rank(b)
+  }).map(n => '<button class="action answer" data-action="' + action + '" data-value="' + n + '">' + n + '</button>').join('')
+}
+
+function mentalWorking(start, direction, parts, solved) {
+  const sign = direction > 0 ? '+' : '−'
+  const rows = parts.slice(0, stage).map((part, i) => {
+    const next = start + direction * part
+    const row = '<div>' + start + ' ' + sign + ' ' + part + ' = ' +
+      (i === parts.length - 1 && !solved ? '?' : next) + '</div>'
+    start = next
+    return row
+  })
+  return '<div class="board mental-work" aria-label="Mental working">' +
+    (rows.join('') || '<div>Start with the tens.</div>') + '</div>'
+}
+
+function factStart(start, step) {
+  return start + factOffsets[index][Math.min(step, 2)]
+}
+
+function factWorking(start, amount, direction) {
+  if (stage === 0) return ''
+  const sign = direction > 0 ? '+' : '−'
+  return '<div class="board mental-work" aria-label="Facts you have solved">' + repeat(stage, i => {
+    const first = factStart(start, i)
+    return '<div>' + first + ' ' + sign + ' ' + amount + ' = ' + (first + direction * amount) + '</div>'
+  }) + '</div>'
+}
+
+function showGhostGame() {
+  const shotWord = shotsEarned === 1 ? 'shot' : 'shots'
+  game.innerHTML = '<section class="hunt"><h2>Ghost Grove</h2><p>You earned <strong>' + shotsEarned + ' ' + shotWord +
+    '</strong> from five maths challenges.</p>' + (shotsEarned ? '<p>Pull the glowing ball back and let go, or use Aim, Power and Launch.</p>' +
+    '<canvas width="600" height="275" role="img" aria-label="Moonlit grove with five floating ghosts and a slingshot"></canvas>' +
+    '<div class="hunt-controls"><label>Aim<input type="range" name="aim" min="10" max="75" value="32"></label>' +
+    '<label>Power<input type="range" name="power" min="220" max="620" value="365"></label>' +
+    '<button class="action primary" type="button" data-launch>Launch</button></div>' +
+    '<p class="hunt-status" role="status"></p>' : '<p>Try another round to earn a shot.</p>') +
+    '<button class="action" data-action="replay">New maths round</button></section>'
+
+  const canvas = game.querySelector('canvas')
+  if (!canvas) {
+    game.querySelector('[data-action="replay"]').focus()
+    return
+  }
+  const ctx = canvas.getContext('2d')
+  const aim = game.querySelector('[name="aim"]')
+  const power = game.querySelector('[name="power"]')
+  const launchButton = game.querySelector('[data-launch]')
+  const status = game.querySelector('.hunt-status')
+  const origin = {x: 66, y: 205}
+  const ghosts = [
+    {x: 220, y: 156}, {x: 315, y: 104}, {x: 400, y: 184},
+    {x: 482, y: 125}, {x: 550, y: 212}
+  ]
+  let shots = shotsEarned
+  let hits = 0
+  let flight = false
+  let drag = null
+
+  const velocity = () => {
+    const angle = Number(aim.value) * Math.PI / 180
+    return {x: Number(power.value) * Math.cos(angle), y: -Number(power.value) * Math.sin(angle)}
+  }
+  const position = (speed, time) => ({
+    x: origin.x + speed.x * time, y: origin.y + speed.y * time + 210 * time * time
+  })
+  const circle = (x, y, radius, colour) => {
+    ctx.fillStyle = colour
+    ctx.beginPath()
+    ctx.arc(x, y, radius, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  function draw(ball = drag || origin) {
+    ctx.fillStyle = '#211841'
+    ctx.fillRect(0, 0, 600, 275)
+    circle(510, 49, 30, '#f9dfa2')
+    circle(521, 41, 26, '#211841')
+    for (let i = 0; i < 27; i++) circle((i * 97 + 18) % 597, (i * 47 + 13) % 140, i % 3 ? 1 : 2, '#9d8bc8')
+    ctx.fillStyle = '#3e3064'
+    ctx.beginPath()
+    ctx.moveTo(0, 254)
+    ctx.quadraticCurveTo(160, 216, 320, 253)
+    ctx.quadraticCurveTo(480, 276, 600, 245)
+    ctx.lineTo(600, 275)
+    ctx.lineTo(0, 275)
+    ctx.fill()
+
+    for (const ghost of ghosts) {
+      if (ghost.hit) {
+        circle(ghost.x, ghost.y, 4, '#f5d491')
+        circle(ghost.x - 10, ghost.y + 7, 2, '#f5d491')
+        circle(ghost.x + 12, ghost.y - 8, 2, '#f5d491')
+        continue
+      }
+      ctx.fillStyle = '#dfd3ff'
+      ctx.beginPath()
+      ctx.moveTo(ghost.x - 18, ghost.y + 15)
+      ctx.lineTo(ghost.x - 18, ghost.y)
+      ctx.arc(ghost.x, ghost.y, 18, Math.PI, 0)
+      ctx.lineTo(ghost.x + 18, ghost.y + 15)
+      ctx.quadraticCurveTo(ghost.x + 10, ghost.y + 24, ghost.x + 5, ghost.y + 15)
+      ctx.quadraticCurveTo(ghost.x, ghost.y + 24, ghost.x - 5, ghost.y + 15)
+      ctx.quadraticCurveTo(ghost.x - 12, ghost.y + 24, ghost.x - 18, ghost.y + 15)
+      ctx.fill()
+      circle(ghost.x - 7, ghost.y, 2.5, '#312240')
+      circle(ghost.x + 5, ghost.y, 2.5, '#312240')
+    }
+    if (!flight && shots) {
+      const speed = velocity()
+      for (let i = 1; i <= 11; i++) {
+        const dot = position(speed, i * .075)
+        if (dot.y < 248) circle(dot.x, dot.y, 2, '#aa94e0')
+      }
+    }
+    ctx.strokeStyle = '#e4a56b'
+    ctx.lineWidth = 8
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(66, 248)
+    ctx.lineTo(66, 223)
+    ctx.lineTo(55, 199)
+    ctx.moveTo(66, 223)
+    ctx.lineTo(78, 199)
+    ctx.stroke()
+    if (!flight && shots) {
+      ctx.strokeStyle = '#f2c4a1'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(55, 199)
+      ctx.lineTo(ball.x, ball.y)
+      ctx.lineTo(78, 199)
+      ctx.stroke()
+    }
+    if (flight || shots) circle(ball.x, ball.y, 8, '#ffe08a')
+  }
+
+  function showStatus(detail = '') {
+    status.textContent = detail + shots + (shots === 1 ? ' shot left. ' : ' shots left. ') +
+      hits + (hits === 1 ? ' ghost hit.' : ' ghosts hit.')
+    launchButton.disabled = flight || !shots
+    if (!shots && !flight) game.querySelector('[data-action="replay"]').focus()
+  }
+
+  function launch() {
+    if (flight || !shots) return
+    const speed = velocity()
+    const started = performance.now()
+    let previous = 0
+    shots--
+    flight = true
+    showStatus()
+    function animate(now) {
+      if (!canvas.isConnected) return
+      const time = (now - started) / 1000
+      let ball = position(speed, time)
+      let hit
+      for (let t = previous; t <= time; t += .005) {
+        ball = position(speed, t)
+        hit = ghosts.find(ghost => !ghost.hit && Math.hypot(ghost.x - ball.x, ghost.y - ball.y) < 22)
+        if (hit || ball.y >= 253) break
+      }
+      previous = time
+      if (hit || ball.y >= 253 || ball.x > 615 || time > 4) {
+        if (hit) {
+          hit.hit = true
+          hits++
+        }
+        flight = false
+        showStatus(hit ? 'Ghost hit! ' : 'That shot missed. ')
+        draw()
+        if (shots) launchButton.focus()
+        return
+      }
+      draw(ball)
+      requestAnimationFrame(animate)
+    }
+    requestAnimationFrame(animate)
+  }
+
+  const pointerPosition = event => {
+    const bounds = canvas.getBoundingClientRect()
+    return {x: (event.clientX - bounds.left) * 600 / bounds.width, y: (event.clientY - bounds.top) * 275 / bounds.height}
+  }
+  canvas.addEventListener('pointerdown', event => {
+    const point = pointerPosition(event)
+    if (flight || !shots || drag || Math.hypot(origin.x - point.x, origin.y - point.y) > 30) return
+    drag = point
+    canvas.setPointerCapture(event.pointerId)
+  })
+  canvas.addEventListener('pointermove', event => {
+    if (!drag || !canvas.hasPointerCapture(event.pointerId)) return
+    const point = pointerPosition(event)
+    drag = {x: Math.max(6, Math.min(origin.x, point.x)), y: Math.min(265, Math.max(origin.y, point.y))}
+    const dx = origin.x - drag.x
+    const dy = drag.y - origin.y
+    aim.value = Math.round(Math.atan2(dy, dx) * 180 / Math.PI)
+    power.value = Math.round(Math.hypot(dx, dy) * 11)
+    draw()
+  })
+  canvas.addEventListener('pointerup', event => {
+    if (!drag || !canvas.hasPointerCapture(event.pointerId)) return
+    const pulled = Math.hypot(origin.x - drag.x, origin.y - drag.y) >= 9
+    drag = null
+    if (pulled) launch()
+    else draw()
+  })
+  canvas.addEventListener('pointercancel', () => { drag = null; draw() })
+  aim.addEventListener('input', () => { if (!flight) draw() })
+  power.addEventListener('input', () => { if (!flight) draw() })
+  launchButton.addEventListener('click', launch)
+  showStatus()
+  draw()
+  launchButton.focus()
+}
+
+function teacherSteps(start, amount, direction) {
+  const steps = []
+  for (const unit of [100, 10, 1]) {
+    const quantity = Math.floor(amount / unit) % 10
+    if (!quantity) continue
+    const digit = Math.floor(start / unit) % 10
+    const distance = direction > 0 ? 10 - digit : digit
+    const chunks = unit < 100 && distance > 0 && distance < quantity ?
+      [distance, quantity - distance] : [quantity]
+    for (const chunk of chunks) {
+      steps.push({start, amount: chunk * unit, unit})
+      start += direction * chunk * unit
+    }
+  }
+  return steps.length ? steps : [{start, amount: 0, unit: 1}]
+}
+
+function renderTeacherQuestion(focusAction) {
+  const {start, amount, direction, steps} = teacherQuestion
+  const solved = stage === steps.length
+  const currentStep = steps[Math.max(0, stage - 1)]
+  const moved = stage ? currentStep.amount : 0
+  const low = Math.min(currentStep.start, currentStep.start + direction * currentStep.amount)
+  const base = Math.floor(low / (10 * currentStep.unit)) * 10 * currentStep.unit
+  const visual = tool === 'line' ?
+    numberLine(currentStep.start, currentStep.amount, direction, null, currentStep.unit, moved, Boolean(stage)) :
+    countingBoard(currentStep.start, currentStep.amount, direction, currentStep.unit, base, moved, true)
+  const sign = direction > 0 ? '+' : '−'
+  const working = steps.slice(0, stage).map(step => '<div>' + step.start + ' ' + sign + ' ' +
+    step.amount + ' = ' + (step.start + direction * step.amount) + '</div>').join('')
+  game.innerHTML = '<div class="progress">Teacher calculation</div><div class="equation"><span>' + start + ' ' +
+    sign + '</span><span>' + amount + '</span><span class="equation-answer">= <b>' +
+    (solved ? start + direction * amount : '?') + '</b></span></div>' +
+    (working ? '<div class="board mental-work" aria-label="Working" aria-live="polite">' + working + '</div>' : '') +
+    visual + '<div class="actions" style="margin-top:12px">' +
+    (!solved ? '<button class="action primary" data-action="teacher-step">Show next step</button>' : '') +
+    '<button class="action" data-action="teacher-back">Back to practice</button></div>'
+  if (focusAction) game.querySelector('[data-action]').focus()
+}
+
+function render(focusAction, focusValue) {
+  if (teacherQuestion) {
+    renderTeacherQuestion(focusAction)
+    return
+  }
+  if (index === roundLength) {
+    if (playMode === 'solo') {
+      if (!game.querySelector('.hunt')) showGhostGame()
+      return
+    }
+    game.innerHTML = '<div class="complete"><p class="stars" aria-label="Five stars"><span class="won">★★★★★</span></p>' +
+      '<h2>' + (level === 'mental' || factQuestions[level] ? 'Round complete!' : 'You crossed the bridge!') +
+      '</h2><p>' + (factQuestions[level] ? 'You solved all five sets of facts.' : 'You solved all five questions.') + '</p>' +
+      '<button class="action primary" data-action="replay">Play again</button></div>'
+    if (focusAction) game.querySelector('button').focus()
+    return
+  }
+
+  const [start, amount, direction] = round[index]
+  const sign = direction > 0 ? '+' : '−'
+  const verb = direction > 0 ? 'Add' : 'Take away'
+  const spokenSign = direction > 0 ? 'plus' : 'minus'
+  const ten = bridgeTarget(start, direction)
+  const parts = questionParts(start, amount, direction)
+  const bridge = parts[0]
+  const isMental = Boolean(mentalQuestions[level])
+  const isFacts = Boolean(factQuestions[level])
+  const solved = stage > parts.length
+  const displayStart = isFacts ? factStart(start, stage) : start
+  const result = displayStart + direction * amount
+  const earned = playMode === 'solo' ? shotsEarned : index + Number(solved)
+  const stars = repeat(roundLength, i => i < earned ? '<span class="won">★</span>' : '☆')
+  const answer = solved ? result : '?'
+  const partition = !isMental && !isFacts && stage > 0 ? '<div class="partition"><span>' + bridge + '</span><span>' +
+    (stage === 1 ? '?' : parts[1]) + '</span></div>' : ''
+  const equationLabel = displayStart + ' ' + spokenSign + ' ' + amount + ' equals ' +
+    (solved ? result : 'what') + (partition ? '. ' + amount + ' is split into ' +
+      bridge + ' and ' + (stage === 1 ? 'what?' : parts[1] + '.') : '')
+  const operation = verb.toLowerCase()
+  const mentalBridge = level === 'mentalBridge'
+  const mentalPrompts = ['What is the tens part of ' + amount + '?']
+  if (mentalBridge) mentalPrompts.push('How many ones do you ' + operation + ' to reach ' +
+    (start + direction * (parts[0] + parts[1])) + '?')
+  mentalPrompts.push('How many ones do you still need to ' + operation + '?', 'What is the answer?', 'You made it!')
+  const prompt = (isFacts ? ['What is the answer?', 'Use your first fact.', 'Use the same fact again.', 'You made it!'] :
+    isMental ? mentalPrompts : [
+    'How many do you ' + verb.toLowerCase() + ' to get to ' + ten + '?',
+    'How many more do you ' + verb.toLowerCase() + '?',
+    'What is the answer?',
+    'You made it!'
+  ])[stage]
+  const instruction = isFacts ? [
+    'Start with a fact you know.',
+    'The starting number is ' + (displayStart - start) + ' more than in the first fact.',
+    'The starting number is ' + (displayStart - start) + ' more than in the first fact.',
+    'The answer changes by the same amount as the starting number.'
+  ][stage] : isMental ? (stage === 0 ? 'Choose a multiple of ten.' :
+    stage < parts.length ? 'Use the ones in ' + amount + ' to finish.' :
+      solved ? 'You added or subtracted the tens first.' : 'Use your working or your tool to find the answer.') : [
+    'Use your model to choose a number.',
+    start + ' ' + sign + ' ' + bridge + ' = ' + ten + '. How much of the ' + amount + ' is left to use?',
+    tool === 'line' ? 'Count along the number line to find where you landed.' :
+      level === 'hundred' ? 'Put the hundreds, tens and ones together.' :
+      ten > 10 ? 'Put the tens and ones together.' : 'Count what is in your model.',
+    ten + ' ' + sign + ' ' + (amount - bridge) + ' = ' + result
+  ][stage]
+
+  let actions
+  if (isFacts && !solved) {
+    actions = answerOptions(result, 'fact')
+  } else if (stage < parts.length) {
+    actions = answerOptions(parts[stage], 'choose')
+  } else {
+    actions = !solved ? answerOptions(result, 'answer') : '<button class="action primary" data-action="next">' +
+      (index === roundLength - 1 ? (playMode === 'solo' ? 'Play the ghost game' : 'See my stars') : 'Next question') + ' →</button>'
+  }
+
+  const steps = isFacts ? ['Known fact', 'Related fact', 'One more fact'] :
+    isMental ? ['Tens first', ...(mentalBridge ? ['Bridge the ten'] : []), 'Finish the ones', 'Find the answer'] :
+    ['Get to ' + ten, 'Keep going', 'Find the answer']
+  const model = isFacts ? factWorking(start, amount, direction) + practiceModel(displayStart, amount, direction, solved) :
+    isMental ? mentalWorking(start, direction, parts, solved) + practiceModel(start, amount, direction, solved) :
+      board(start, amount, direction, ten)
+  game.innerHTML = '<div class="progress"><span>' + (isFacts ? 'Fact set ' : 'Question ') + (index + 1) + ' of ' + roundLength +
+    '</span>' + (playMode === 'solo' ? '<span>Shots earned: ' + earned + '</span>' :
+      '<span class="stars" role="img" aria-label="' + earned + ' of 5 stars">' + stars + '</span>') + '</div>' +
+    '<div class="equation" role="img" aria-label="' + equationLabel + '"><span>' + displayStart + ' ' + sign +
+      '</span> <span>' + amount + '</span> <span class="equation-answer">= <b>' + answer +
+      '</b></span>' + partition + '</div>' +
+    '<div class="steps" aria-label="Steps">' + steps.map((label, i) =>
+      '<span class="step' + (Math.min(stage, parts.length) === i ? ' active" aria-current="step' : '') + '">' + label + '</span>').join('') +
+    '</div>' + model + '<h2 class="prompt">' + prompt + '</h2>' +
+    '<p class="feedback' + (solved ? ' good' : '') + '" aria-live="polite">' +
+    (message || instruction) + '</p><div class="actions">' + actions + '</div>'
+
+  if (!focusAction) return
+  const available = [...game.querySelectorAll('.actions button:not(:disabled)')]
+  const target = available.find(button => button.dataset.action === focusAction &&
+    (focusValue === undefined || button.dataset.value === focusValue))
+  const nextButton = target || available[0]
+  nextButton?.focus()
+}
+
+game.addEventListener('click', event => {
+  const button = event.target.closest('[data-action]')
+  if (!button || button.disabled) return
+  const {action, value} = button.dataset
+  if (action === 'teacher-step') {
+    stage++
+    render('teacher-step')
+    return
+  }
+  if (action === 'teacher-back') {
+    startRound(true)
+    game.querySelector('[data-action]').focus()
+    return
+  }
+  if (action === 'replay') {
+    startRound()
+    game.querySelector('.actions button').focus()
+    return
+  }
+  const [start, amount, direction] = round[index]
+  const parts = questionParts(start, amount, direction)
+  message = ''
+  let focus = action
+  if (action === 'fact') {
+    if (Number(value) === factStart(start, stage) + direction * amount) {
+      stage++
+      if (stage === 3 && firstTry && playMode === 'solo') shotsEarned++
+      render(stage === 3 ? 'next' : 'fact')
+      return
+    }
+    firstTry = false
+    message = stage === 0 ? 'Try the starting fact again.' : 'Try again. Look at how much the starting number grew.'
+  }
+  if (action === 'choose') {
+    const needed = parts[stage]
+    if (Number(value) === needed) {
+      stage++
+      render(stage < parts.length ? 'choose' : 'answer')
+      return
+    } else {
+      firstTry = false
+      message = (Number(value) > needed ? 'That’s too many.' : 'That’s too few.') + ' Try another number.'
+    }
+  }
+  if (action === 'answer') {
+    if (Number(value) === start + direction * amount) {
+      stage = parts.length + 1
+      if (firstTry && playMode === 'solo') shotsEarned++
+      focus = 'next'
+    } else {
+      firstTry = false
+      message = mentalQuestions[level] ? 'Try again. Check the last line of your working.' :
+        'Try again. Count what you have in your model.'
+    }
+  }
+  if (action === 'next') {
+    index++
+    resetQuestion('choose')
+    return
+  }
+  render(focus, value)
+})
+
+document.querySelector('#tools').addEventListener('click', event => {
+  const button = event.target.closest('[data-tool]')
+  if (!button) return
+  tool = button.dataset.tool
+  document.querySelectorAll('[data-tool]').forEach(option =>
+    option.setAttribute('aria-pressed', String(option === button)))
+  render()
+})
+
+document.querySelector('#teacher-question').addEventListener('submit', event => {
+  event.preventDefault()
+  const form = event.currentTarget
+  if (playMode !== 'class' || !form.reportValidity()) return
+  const start = form.elements.first.valueAsNumber
+  const amount = form.elements.second.valueAsNumber
+  const direction = Number(form.elements.operation.value)
+  const error = form.querySelector('.teacher-error')
+  error.hidden = start + direction * amount >= 0
+  if (!error.hidden) {
+    error.textContent = 'For subtraction, enter a second number no greater than the first.'
+    form.elements.second.focus()
+    return
+  }
+  teacherQuestion = {start, amount, direction, steps: teacherSteps(start, amount, direction)}
+  stage = 0
+  game.classList.add('custom-game')
+  render('teacher-step')
+})
+
+document.querySelector('#play-modes').addEventListener('click', event => {
+  const button = event.target.closest('[data-play]')
+  if (!button || playMode === button.dataset.play) return
+  playMode = button.dataset.play
+  document.querySelectorAll('[data-play]').forEach(option =>
+    option.setAttribute('aria-pressed', String(option === button)))
+  document.querySelector('.solo-rule').hidden = playMode !== 'solo'
+  document.querySelector('#teacher-question').hidden = playMode !== 'class'
+  startRound(true)
+})
+
+document.querySelector('#modes').addEventListener('click', event => {
+  const button = event.target.closest('[data-mode]')
+  if (!button || mode === button.dataset.mode) return
+  mode = button.dataset.mode
+  document.querySelectorAll('[data-mode]').forEach(option =>
+    option.setAttribute('aria-pressed', String(option === button)))
+  startRound(true)
+})
+
+document.querySelector('#levels').addEventListener('click', event => {
+  const button = event.target.closest('[data-level]')
+  if (!button || level === button.dataset.level) return
+  level = button.dataset.level
+  document.querySelectorAll('[data-level]').forEach(option =>
+    option.setAttribute('aria-pressed', String(option === button)))
+  game.classList.toggle('advanced', level !== '10')
+  document.querySelector('.hero p').textContent = level === 'facts' ?
+    'Use a fact within 10 to solve related calculations up to 100.' : level === 'bonds' ?
+    'Use bonds to 10 to add to or subtract from other tens up to 100.' : mentalQuestions[level] ?
+    'Work it out mentally. Start with the tens, then work with the ones.' : level === 'hundred' ?
+    'Add or take away tens to cross a hundred.' : level !== '10' ?
+    'Make a stop at the next ten on your way to the answer.' : 'Make a stop at 10 on your way to the answer.'
+  startRound(true)
+})
+
+startRound(true)
+</script>
+</body>
+</html>
